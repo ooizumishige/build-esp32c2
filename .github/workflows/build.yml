@@ -14,10 +14,14 @@ jobs:
 
       - name: Clone esp32-arduino-lib-builder
         run: |
-          REPO_OWNER="espressif"
-          REPO_NAME="esp32-arduino-lib-builder"
-          git clone "https://github.com{REPO_OWNER}/${REPO_NAME}.git"
-          cd "${REPO_NAME}"
+          PROTO="https"
+          HOST="github.com"
+          OWNER="espressif"
+          REPO="esp32-arduino-lib-builder"
+          URL="${PROTO}://${HOST}/${OWNER}/${REPO}.git"
+          echo "Cloning: ${URL}"
+          git clone "${URL}"
+          cd "${REPO}"
           git fetch --tags
           git checkout 3.3.12 || git checkout v3.3.12 || git checkout release/v3.3
 
