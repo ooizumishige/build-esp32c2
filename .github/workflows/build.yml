@@ -19,17 +19,15 @@ jobs:
           OWNER="espressif"
           REPO="esp32-arduino-lib-builder"
           URL="${PROTO}://${HOST}/${OWNER}/${REPO}.git"
-          git clone --depth 1 "${URL}"
+          git clone "${URL}"
           cd "${REPO}"
-          git branch -a
-          ls -la
-          ./build.sh -h || true
+          git fetch --all
+          git checkout release/v5.5 || git checkout idf-release/v5.5
 
-      - name: Build for esp32c2
+      - name: Prepare esp32c2 config and build
         run: |
           cd esp32-arduino-lib-builder
           if [ -d "configs" ]; then
-            ls -la configs
             if [ ! -f "configs/defconfig.esp32c2" ] && [ -f "configs/defconfig.esp32c3" ]; then
               cp configs/defconfig.esp32c3 configs/defconfig.esp32c2
               sed -i 's/esp32c3/esp32c2/g' configs/defconfig.esp32c2
