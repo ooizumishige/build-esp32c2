@@ -12,17 +12,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git wget flex bison gperf python3 python3-pip python3-venv cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0 unzip pkg-config libncurses-dev libncurses5-dev libncursesw5-dev libtinfo-dev
 
-      - name: Clone esp32-arduino-lib-builder
+      - name: Clone esp32-arduino-lib-builder and arduino-esp32
         run: |
           PROTO="https"
           HOST="github.com"
           OWNER="espressif"
-          REPO="esp32-arduino-lib-builder"
-          URL="${PROTO}://${HOST}/${OWNER}/${REPO}.git"
-          git clone "${URL}"
-          cd "${REPO}"
+          git clone "${PROTO}://${HOST}/${OWNER}/esp32-arduino-lib-builder.git"
+          cd esp32-arduino-lib-builder
           git fetch --all
           git checkout release/v5.5 || git checkout idf-release/v5.5
+
+          mkdir -p components
+          git clone --depth 1 --branch 3.3.12 "${PROTO}://${HOST}/${OWNER}/arduino-esp32.git" components/arduino || git clone --depth 1 --branch release/v3.3.x "${PROTO}://${HOST}/${OWNER}/arduino-esp32.git" components/arduino
 
       - name: Prepare esp32c2 config and build
         run: |
@@ -41,3 +42,4 @@ jobs:
         with:
           name: esp32c2-libs-3.3.12
           path: esp32-arduino-lib-builder/out/tools/esp32-arduino-libs/esp32c2
+
