@@ -19,16 +19,20 @@ jobs:
           OWNER="espressif"
           REPO="esp32-arduino-lib-builder"
           URL="${PROTO}://${HOST}/${OWNER}/${REPO}.git"
-          echo "Cloning: ${URL}"
           git clone "${URL}"
           cd "${REPO}"
           git fetch --tags
           git checkout 3.3.12 || git checkout v3.3.12 || git checkout release/v3.3
 
-      - name: Build for esp32c2
+      - name: Prepare esp32c2 config and build
         run: |
           cd esp32-arduino-lib-builder
-          ./build.sh -t esp32c2
+          if [ ! -f configs/defconfig.esp32c2 ]; then
+            cp configs/defconfig.esp32c3 configs/defconfig.esp32c2
+            sed -i 's/CONFIG_IDF_TARGET="esp32c3"/CONFIG_IDF_TARGET="esp32c2"/g' configs/defconfig.esp32c2
+            sed -i 's/CONFIG_IDF_TARGET_ESP32C3=y/CONFIG_IDF_TARGET_ESP32C2=y/g' configs/defconfig.esp32c2
+          fi
+          yes "" | ./build.sh -t esp32c2
 
       - name: Upload esp32c2 artifact
         uses: actions/upload-artifact@v4
