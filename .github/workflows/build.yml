@@ -23,7 +23,11 @@ jobs:
           git checkout release/v5.5 || git checkout idf-release/v5.5
 
           mkdir -p components
-          git clone --depth 1 --branch 3.3.12 "${PROTO}://${HOST}/${OWNER}/arduino-esp32.git" components/arduino || git clone --depth 1 --branch release/v3.3.x "${PROTO}://${HOST}/${OWNER}/arduino-esp32.git" components/arduino
+          git clone "${PROTO}://${HOST}/${OWNER}/arduino-esp32.git" components/arduino
+          cd components/arduino
+          git fetch --all --tags
+          git checkout -B release/v3.3.x origin/release/v3.3.x || git checkout -B release/v3.3.x 3.3.12
+          git reset --hard 3.3.12 || true
 
       - name: Prepare esp32c2 config and build
         run: |
@@ -42,4 +46,3 @@ jobs:
         with:
           name: esp32c2-libs-3.3.12
           path: esp32-arduino-lib-builder/out/tools/esp32-arduino-libs/esp32c2
-
