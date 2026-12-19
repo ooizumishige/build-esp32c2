@@ -19,24 +19,24 @@ jobs:
           OWNER="espressif"
           REPO="esp32-arduino-lib-builder"
           URL="${PROTO}://${HOST}/${OWNER}/${REPO}.git"
-          git clone "${URL}"
+          git clone --depth 1 "${URL}"
           cd "${REPO}"
-          git fetch --tags
-          git checkout 3.3.12 || git checkout v3.3.12 || git checkout release/v3.3
+          git branch -a
+          ls -la
+          ./build.sh -h || true
 
-      - name: Prepare esp32c2 config and build
+      - name: Build for esp32c2
         run: |
           cd esp32-arduino-lib-builder
-          C3_CONF=$(find . -maxdepth 3 -name "*esp32c3*" -type f | head -n 1)
-          if [ -n "$C3_CONF" ]; then
-            C2_CONF="${C3_CONF//esp32c3/esp32c2}"
-            mkdir -p "$(dirname "$C2_CONF")"
-            cp "$C3_CONF" "$C2_CONF"
-            sed -i 's/esp32c3/esp32c2/g' "$C2_CONF"
-            sed -i 's/ESP32C3/ESP32C2/g' "$C2_CONF"
-            echo "Created $C2_CONF from $C3_CONF"
+          if [ -d "configs" ]; then
+            ls -la configs
+            if [ ! -f "configs/defconfig.esp32c2" ] && [ -f "configs/defconfig.esp32c3" ]; then
+              cp configs/defconfig.esp32c3 configs/defconfig.esp32c2
+              sed -i 's/esp32c3/esp32c2/g' configs/defconfig.esp32c2
+              sed -i 's/ESP32C3/ESP32C2/g' configs/defconfig.esp32c2
+            fi
           fi
-          yes "" | ./build.sh -t esp32c2
+          ./build.sh -t esp32c2
 
       - name: Upload esp32c2 artifact
         uses: actions/upload-artifact@v4
