@@ -14,8 +14,10 @@ jobs:
 
       - name: Clone esp32-arduino-lib-builder
         run: |
-          git clone https://github.com
-          cd esp32-arduino-lib-builder
+          REPO_OWNER="espressif"
+          REPO_NAME="esp32-arduino-lib-builder"
+          git clone "https://github.com{REPO_OWNER}/${REPO_NAME}.git"
+          cd "${REPO_NAME}"
           git fetch --tags
           git checkout 3.3.12 || git checkout v3.3.12 || git checkout release/v3.3
 
