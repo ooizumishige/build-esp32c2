@@ -1,0 +1,31 @@
+name: Build ESP32-C2 Libs (3.3.12)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git wget flex bison gperf python3 python3-pip python3-venv cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0 unzip
+
+      - name: Clone esp32-arduino-lib-builder
+        run: |
+          git clone https://github.com
+          cd esp32-arduino-lib-builder
+          git fetch --tags
+          git checkout 3.3.12 || git checkout v3.3.12 || git checkout release/v3.3
+
+      - name: Build for esp32c2
+        run: |
+          cd esp32-arduino-lib-builder
+          ./build.sh -t esp32c2
+
+      - name: Upload esp32c2 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32c2-libs-3.3.12
+          path: esp32-arduino-lib-builder/out/tools/esp32-arduino-libs/esp32c2
